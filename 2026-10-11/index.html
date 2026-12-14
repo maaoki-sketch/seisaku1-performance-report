@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>制作1部（1.2.3課） 昨年実績・今年実績 比較分析ダッシュボード</title>
+    <style>
+      :root {
+        --bg: #fbf9f2;
+        --lane: #f3eedb;
+        --card: #ffffff;
+        --fg: #332424;
+        --muted: #6e5a5a;
+        --primary: #893448;
+        --primary-fg: #ffffff;
+        --secondary: #ede6d3;
+        --green: #244f3c;
+        --success-bg: #dcfce7;
+        --success-fg: #166534;
+        --neutral-bg: #e4e7ec;
+        --neutral-fg: #374151;
+        --font-heading: ui-serif, Georgia, Cambria, "Times New Roman", Times,
+          serif;
+        --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        min-height: 100vh;
+        padding: 24px 32px;
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 16px;
+        }
+      }
+
+      .container {
+        max-width: 1440px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      /* Header */
+      .header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 8px;
+      }
+
+      .kicker {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          monospace;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 34px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        color: var(--fg);
+      }
+
+      @media (max-width: 640px) {
+        h1 {
+          font-size: 28px;
+        }
+      }
+
+      .title-accent {
+        color: var(--primary);
+      }
+
+      .month-switcher {
+        display: inline-flex;
+        padding: 4px;
+        border-radius: 12px;
+        background-color: rgba(51, 36, 36, 0.06);
+      }
+
+      .month-btn {
+        border: none;
+        background: transparent;
+        color: var(--fg);
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.15s, color 0.15s;
+      }
+
+      .month-btn.active {
+        background-color: var(--primary);
+        color: var(--primary-fg);
+      }
+
+      /* Toolbar */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .filter-pill {
+        padding: 6px 14px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid rgba(51, 36, 36, 0.12);
+        background-color: var(--card);
+        color: var(--fg);
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .filter-pill.active {
+        background-color: var(--primary);
+        color: var(--primary-fg);
+        border-color: var(--primary);
+      }
+
+      .note-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 500;
+        background-color: var(--lane);
+        color: var(--fg);
+      }
+
+      .note-badge svg {
+        color: var(--primary);
+        flex-shrink: 0;
+      }
+
+      /* Card */
+      .card {
+        background-color: var(--card);
+        border: 1px solid rgba(51, 36, 36, 0.1);
+        border-radius: 16px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+
+      .hero-card {
+        padding: 24px;
+      }
+
+      .hero-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .hero-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 18px;
+        font-weight: 500;
+      }
+
+      .hero-subtitle {
+        margin: 4px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 12px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 9999px;
+        display: inline-block;
+      }
+
+      .chart-wrap {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .chart-svg {
+        width: 100%;
+        height: auto;
+        max-height: 320px;
+        display: block;
+      }
+
+      /* Table Section */
+      .table-section {
+        overflow: hidden;
+      }
+
+      .table-header-bar {
+        padding: 14px 20px;
+        background-color: var(--lane);
+        border-bottom: 1px solid rgba(51, 36, 36, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .table-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 16px;
+        font-weight: 500;
+      }
+
+      .table-count {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          monospace;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .table-scroll {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+
+      thead tr {
+        border-bottom: 1px solid rgba(51, 36, 36, 0.08);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+
+      th {
+        padding: 12px 16px;
+        font-weight: 600;
+      }
+
+      th:first-child {
+        padding-left: 20px;
+      }
+      th:last-child {
+        padding-right: 20px;
+      }
+
+      tbody tr {
+        border-bottom: 1px solid rgba(51, 36, 36, 0.06);
+        cursor: pointer;
+        transition: background-color 0.15s;
+      }
+
+      tbody tr:last-child {
+        border-bottom: none;
+      }
+
+      tbody tr:hover {
+        background-color: rgba(243, 238, 219, 0.45);
+      }
+
+      tbody tr.selected {
+        background-color: var(--lane);
+      }
+
+      td {
+        padding: 14px 16px;
+        font-size: 14px;
+      }
+
+      td:first-child {
+        padding-left: 20px;
+        font-weight: 500;
+      }
+      td:last-child {
+        padding-right: 20px;
+      }
+
+      .text-right {
+        text-align: right;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .domain-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        background-color: var(--secondary);
+        color: var(--fg);
+      }
+
+      .ratio-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 10px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .badge-up {
+        background-color: #f8e8ec;
+        color: var(--primary);
+      }
+
+      .badge-cost-down {
+        background-color: var(--success-bg);
+        color: var(--success-fg);
+      }
+
+      .badge-neutral {
+        background-color: var(--neutral-bg);
+        color: var(--neutral-fg);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <div>
+          <div class="kicker">制作1部（1.2.3課） · 第37期上期</div>
+          <h1>
+            <span id="header-month" class="title-accent">10月</span>
+            <span> 昨年実績・今年実績 比較分析</span>
+          </h1>
+        </div>
+
+        <div class="month-switcher" role="group" aria-label="対象月切り替え">
+          <button type="button" class="month-btn active" data-month="10月">
+            10月
+          </button>
+          <button type="button" class="month-btn" data-month="11月">
+            11月
+          </button>
+        </div>
+      </header>
+
+      <!-- Filter & Context Bar -->
+      <div class="toolbar">
+        <div class="filter-group" id="domain-filters">
+          <button type="button" class="filter-pill active" data-domain="すべて">
+            すべて
+          </button>
+          <button type="button" class="filter-pill" data-domain="業務量">
+            業務量
+          </button>
+          <button type="button" class="filter-pill" data-domain="コスト">
+            コスト
+          </button>
+          <button type="button" class="filter-pill" data-domain="効率">
+            効率
+          </button>
+        </div>
+
+        <div class="note-badge" id="note-badge">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span id="note-text">※10月 1名増（伊波）</span>
+        </div>
+      </div>
+
+      <!-- Hero Chart -->
+      <section class="card hero-card">
+        <div class="hero-header">
+          <div>
+            <h2 id="hero-title" class="hero-title">
+              10月 昨年比（YoY）パフォーマンス・インデックス
+            </h2>
+            <p class="hero-subtitle">
+              昨年実績を100%とした場合の今年実績の比率（行をクリックすると下の詳細表でハイライトされます）
+            </p>
+          </div>
+          <div class="legend">
+            <div class="legend-item">
+              <span class="legend-dot" style="background-color: #893448"></span>
+              <span>昨年比 100%以上</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background-color: #244f3c"></span>
+              <span>コスト削減（100%未満）</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <svg
+            id="yoy-chart"
+            class="chart-svg"
+            viewBox="0 0 680 290"
+            role="img"
+            aria-label="昨年比インデックスチャート"
+          ></svg>
+        </div>
+      </section>
+
+      <!-- Detailed Comparison Table -->
+      <section class="card table-section">
+        <div class="table-header-bar">
+          <h3 id="table-title" class="table-title">
+            10月 指標別 昨年実績 vs 今年実績
+          </h3>
+          <span id="table-count" class="table-count">7 指標</span>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>指標</th>
+                <th>区分</th>
+                <th class="text-right">昨年実績</th>
+                <th class="text-right">今年実績</th>
+                <th class="text-right">昨年比</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const DATA = {
+        "10月": {
+          note: "※10月 1名増（伊波）",
+          metrics: [
+            {
+              id: 15,
+              label: "東京支店ページ数",
+              domain: "業務量",
+              lastYear: 2619,
+              thisYear: 2411,
+              ratio: 0.9205803741886216,
+            },
+            {
+              id: 16,
+              label: "竹芝処理ページ数",
+              domain: "業務量",
+              lastYear: 311,
+              thisYear: 328,
+              ratio: 1.0546623794212218,
+            },
+            {
+              id: 17,
+              label: "人件費（課長以下管理職込）",
+              domain: "コスト",
+              lastYear: 10295000,
+              thisYear: 12701000,
+              ratio: 1.2337056823700825,
+            },
+            {
+              id: 18,
+              label: "1ページ処理コスト",
+              domain: "コスト",
+              lastYear: 33102.893890675245,
+              thisYear: 38722.560975609755,
+              ratio: 1.169763619564316,
+            },
+            {
+              id: 19,
+              label: "人数（管理職込）",
+              domain: "効率",
+              lastYear: 19,
+              thisYear: 21,
+              ratio: 1.1052631578947369,
+            },
+            {
+              id: 20,
+              label: "1人あたりの処理ページ数",
+              domain: "効率",
+              lastYear: 16.36842105263158,
+              thisYear: 15.619047619047619,
+              ratio: 0.9542183432858674,
+            },
+            {
+              id: 21,
+              label: "平均残業（管理職抜）",
+              domain: "効率",
+              lastYear: "29:31",
+              thisYear: "33:45",
+              ratio: 1.1434217955957087,
+            },
+          ],
+        },
+        "11月": {
+          note: "※合冊で約70p増",
+          metrics: [
+            {
+              id: 15,
+              label: "東京支店ページ数",
+              domain: "業務量",
+              lastYear: 2907,
+              thisYear: 3246,
+              ratio: 1.1166150670794635,
+            },
+            {
+              id: 16,
+              label: "竹芝処理ページ数",
+              domain: "業務量",
+              lastYear: 282,
+              thisYear: 425,
+              ratio: 1.5070921985815602,
+            },
+            {
+              id: 17,
+              label: "人件費（課長以下管理職込）",
+              domain: "コスト",
+              lastYear: 10924000,
+              thisYear: 12968000,
+              ratio: 1.1871109483705602,
+            },
+            {
+              id: 18,
+              label: "1ページ処理コスト",
+              domain: "コスト",
+              lastYear: 38737.58865248227,
+              thisYear: 30512.941176470587,
+              ratio: 0.7876830292717599,
+            },
+            {
+              id: 19,
+              label: "人数（管理職込）",
+              domain: "効率",
+              lastYear: 19,
+              thisYear: 21,
+              ratio: 1.1052631578947369,
+            },
+            {
+              id: 20,
+              label: "1人あたりの処理ページ数",
+              domain: "効率",
+              lastYear: 14.842105263157896,
+              thisYear: 20.238095238095237,
+              ratio: 1.3635596082404591,
+            },
+            {
+              id: 21,
+              label: "平均残業（管理職抜）",
+              domain: "効率",
+              lastYear: "27:08",
+              thisYear: "28:41",
+              ratio: 1.0571253071253073,
+            },
+          ],
+        },
+      };
+
+      let selectedMonth = "10月";
+      let selectedDomain = "すべて";
+      let selectedRowId = null;
+
+      function formatNumber(val, decimals = 0) {
+        return new Intl.NumberFormat("ja-JP", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        }).format(Number(val));
+      }
+
+      function formatCurrency(val) {
+        return new Intl.NumberFormat("ja-JP", {
+          style: "currency",
+          currency: "JPY",
+          maximumFractionDigits: 0,
+        }).format(Number(val));
+      }
+
+      function formatPercent(ratio) {
+        return new Intl.NumberFormat("ja-JP", {
+          style: "percent",
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        }).format(Number(ratio));
+      }
+
+      function formatMetricValue(label, val) {
+        if (label.includes("人件費") || label.includes("コスト"))
+          return formatCurrency(val);
+        if (label.includes("1人あたり")) return `${formatNumber(val, 1)}p`;
+        if (label.includes("ページ数")) return `${formatNumber(val, 0)}p`;
+        if (label.includes("人数")) return `${formatNumber(val, 0)}名`;
+        return String(val);
+      }
+
+      function getFilteredMetrics() {
+        const list = DATA[selectedMonth].metrics;
+        if (selectedDomain === "すべて") return list;
+        return list.filter((m) => m.domain === selectedDomain);
+      }
+
+      function renderChart(metrics) {
+        const svg = document.getElementById("yoy-chart");
+        const chartWidth = 680;
+        const chartHeight = 290;
+        const padLeft = 185;
+        const padRight = 72;
+        const padTop = 28;
+        const padBottom = 28;
+        const plotW = chartWidth - padLeft - padRight;
+        const minPct = 60;
+        const maxPct = 170;
+
+        const xForPct = (pct) => {
+          const clamped = Math.max(minPct, Math.min(maxPct, pct));
+          return padLeft + ((clamped - minPct) / (maxPct - minPct)) * plotW;
+        };
+        const baselineX = xForPct(100);
+
+        let html = "";
+
+        // Gridlines
+        [60, 80, 100, 120, 140, 160].forEach((tick) => {
+          const tx = xForPct(tick);
+          const isBase = tick === 100;
+          html += `
+          <line x1="${tx}" y1="${padTop}" x2="${tx}" y2="${
+            chartHeight - padBottom
+          }"
+            stroke="${isBase ? "#332424" : "rgba(51, 36, 36, 0.12)"}"
+            stroke-width="${isBase ? 1.5 : 1}"
+            ${isBase ? 'stroke-dasharray="4 3"' : ""} />
+          <text x="${tx}" y="${
+            chartHeight - 8
+          }" text-anchor="middle" font-size="11"
+            fill="${isBase ? "#332424" : "#6E5A5A"}" font-weight="${
+            isBase ? "600" : "400"
+          }">${tick}%</text>
+        `;
+        });
+
+        // Lollipops
+        const rowHeight =
+          (chartHeight - padTop - padBottom) / Math.max(metrics.length, 1);
+        metrics.forEach((m, idx) => {
+          const cy = padTop + idx * rowHeight + rowHeight / 2;
+          const pct = m.ratio * 100;
+          const vx = xForPct(pct);
+          const isSelected = selectedRowId === m.id;
+          const barColor = pct < 100 ? "#244F3C" : "#893448";
+          const shortLabel =
+            m.label.length > 14 ? `${m.label.slice(0, 14)}…` : m.label;
+
+          html += `
+          <g class="chart-row" data-id="${m.id}" style="cursor: pointer;">
+            ${
+              isSelected
+                ? `<rect x="4" y="${cy - rowHeight / 2 + 2}" width="${
+                    chartWidth - 8
+                  }" height="${
+                    rowHeight - 4
+                  }" rx="6" fill="#F3EEDB" opacity="0.85" />`
+                : ""
+            }
+            <text x="${padLeft - 12}" y="${
+            cy + 4
+          }" text-anchor="end" font-size="12"
+              font-weight="${
+                isSelected ? "700" : "500"
+              }" fill="#332424">${shortLabel}</text>
+            <line x1="${baselineX}" y1="${cy}" x2="${vx}" y2="${cy}"
+              stroke="${barColor}" stroke-width="${
+            isSelected ? 4 : 3
+          }" stroke-linecap="round" />
+            <circle cx="${vx}" cy="${cy}" r="${isSelected ? 6 : 5}"
+              fill="${barColor}" stroke="#FFFFFF" stroke-width="1.5" />
+            <text x="${pct >= 100 ? vx + 10 : vx - 10}" y="${cy + 4}"
+              text-anchor="${pct >= 100 ? "start" : "end"}" font-size="11.5"
+              font-weight="600" fill="${barColor}">${formatPercent(
+            m.ratio
+          )}</text>
+          </g>
+        `;
+        });
+
+        svg.innerHTML = html;
+
+        svg.querySelectorAll(".chart-row").forEach((el) => {
+          el.addEventListener("click", () => {
+            const id = Number(el.getAttribute("data-id"));
+            selectedRowId = selectedRowId === id ? null : id;
+            render();
+          });
+        });
+      }
+
+      function renderTable(metrics) {
+        const tbody = document.getElementById("comparison-tbody");
+        tbody.innerHTML = metrics
+          .map((m) => {
+            const isSelected = selectedRowId === m.id;
+            const isCostDown = m.label.includes("コスト") && m.ratio < 1;
+            const isPositive = m.ratio >= 1;
+
+            let badgeClass = "badge-neutral";
+            if (isCostDown) badgeClass = "badge-cost-down";
+            else if (isPositive) badgeClass = "badge-up";
+
+            const trendIcon =
+              m.ratio > 1
+                ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>'
+                : m.ratio < 1
+                ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>'
+                : "";
+
+            return `
+          <tr class="${isSelected ? "selected" : ""}" data-id="${m.id}">
+            <td>${m.label}</td>
+            <td><span class="domain-badge">${m.domain}</span></td>
+            <td class="text-right tabular" style="color: var(--muted);">${formatMetricValue(
+              m.label,
+              m.lastYear
+            )}</td>
+            <td class="text-right tabular" style="font-weight: 600;">${formatMetricValue(
+              m.label,
+              m.thisYear
+            )}</td>
+            <td class="text-right">
+              <span class="ratio-badge ${badgeClass}">
+                ${trendIcon}
+                <span>${formatPercent(m.ratio)}</span>
+              </span>
+            </td>
+          </tr>
+        `;
+          })
+          .join("");
+
+        tbody.querySelectorAll("tr").forEach((tr) => {
+          tr.addEventListener("click", () => {
+            const id = Number(tr.getAttribute("data-id"));
+            selectedRowId = selectedRowId === id ? null : id;
+            render();
+          });
+        });
+      }
+
+      function render() {
+        const metrics = getFilteredMetrics();
+        document.getElementById("header-month").textContent = selectedMonth;
+        document.getElementById(
+          "hero-title"
+        ).textContent = `${selectedMonth} 昨年比（YoY）パフォーマンス・インデックス`;
+        document.getElementById(
+          "table-title"
+        ).textContent = `${selectedMonth} 指標別 昨年実績 vs 今年実績`;
+        document.getElementById(
+          "table-count"
+        ).textContent = `${metrics.length} 指標`;
+        document.getElementById("note-text").textContent =
+          DATA[selectedMonth].note;
+
+        renderChart(metrics);
+        renderTable(metrics);
+      }
+
+      document.querySelectorAll(".month-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedMonth = btn.getAttribute("data-month");
+          document
+            .querySelectorAll(".month-btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          render();
+        });
+      });
+
+      document.querySelectorAll(".filter-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          selectedDomain = pill.getAttribute("data-domain");
+          document
+            .querySelectorAll(".filter-pill")
+            .forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          render();
+        });
+      });
+
+      render();
+    </script>
+  </body>
+</html>
