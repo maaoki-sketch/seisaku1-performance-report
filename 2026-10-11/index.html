@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>制作1部（1.2.3課） 昨年実績・今年実績 比較分析ダッシュボード</title>
+    <title>制作1部（1.2.3課）昨年実績・今年実績 比較分析ダッシュボード</title>
     <style>
       :root {
         --bg: #fbf9f2;
@@ -14,6 +14,8 @@
         --primary: #893448;
         --primary-fg: #ffffff;
         --secondary: #ede6d3;
+        --border: rgba(51, 36, 36, 0.1);
+        --border-soft: rgba(51, 36, 36, 0.06);
         --green: #244f3c;
         --success-bg: #dcfce7;
         --success-fg: #166534;
@@ -22,26 +24,23 @@
         --font-heading: ui-serif, Georgia, Cambria, "Times New Roman", Times,
           serif;
         --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-          "Segoe UI", Roboto, sans-serif;
+          "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic",
+          sans-serif;
       }
 
       * {
         box-sizing: border-box;
+        margin: 0;
+        padding: 0;
       }
 
       body {
-        margin: 0;
         background-color: var(--bg);
         color: var(--fg);
         font-family: var(--font-body);
         min-height: 100vh;
         padding: 24px 32px;
-      }
-
-      @media (max-width: 640px) {
-        body {
-          padding: 16px;
-        }
+        line-height: 1.5;
       }
 
       .container {
@@ -62,7 +61,7 @@
         padding-bottom: 8px;
       }
 
-      .kicker {
+      .header-kicker {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
           monospace;
         font-size: 11px;
@@ -72,51 +71,53 @@
         margin-bottom: 4px;
       }
 
-      h1 {
-        margin: 0;
+      .header-title {
         font-family: var(--font-heading);
-        font-size: 34px;
+        font-size: 32px;
         font-weight: 500;
         letter-spacing: -0.02em;
         line-height: 1.15;
-        color: var(--fg);
       }
 
-      @media (max-width: 640px) {
-        h1 {
-          font-size: 28px;
-        }
-      }
-
-      .title-accent {
+      .header-title .accent {
         color: var(--primary);
       }
 
-      .month-switcher {
+      .header-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .segmented {
         display: inline-flex;
+        flex-wrap: wrap;
         padding: 4px;
         border-radius: 12px;
         background-color: rgba(51, 36, 36, 0.06);
+        gap: 2px;
       }
 
-      .month-btn {
+      .seg-btn {
         border: none;
         background: transparent;
         color: var(--fg);
-        padding: 6px 14px;
+        padding: 6px 11px;
         border-radius: 8px;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 500;
         cursor: pointer;
         transition: background-color 0.15s, color 0.15s;
+        white-space: nowrap;
       }
 
-      .month-btn.active {
+      .seg-btn.active {
         background-color: var(--primary);
         color: var(--primary-fg);
       }
 
-      /* Toolbar */
+      /* Filter & Note Toolbar */
       .toolbar {
         display: flex;
         flex-wrap: wrap;
@@ -125,13 +126,13 @@
         gap: 12px;
       }
 
-      .filter-group {
+      .pill-group {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
       }
 
-      .filter-pill {
+      .pill-btn {
         padding: 6px 14px;
         border-radius: 9999px;
         font-size: 12px;
@@ -143,7 +144,7 @@
         transition: all 0.15s;
       }
 
-      .filter-pill.active {
+      .pill-btn.active {
         background-color: var(--primary);
         color: var(--primary-fg);
         border-color: var(--primary);
@@ -155,30 +156,57 @@
         gap: 6px;
         padding: 6px 12px;
         border-radius: 8px;
-        font-size: 12px;
-        font-weight: 500;
         background-color: var(--lane);
         color: var(--fg);
+        font-size: 12px;
+        font-weight: 500;
       }
 
-      .note-badge svg {
-        color: var(--primary);
+      .note-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: var(--primary);
         flex-shrink: 0;
       }
 
-      /* Card */
+      /* Undo Banner */
+      .undo-banner {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        border-radius: 12px;
+        background-color: var(--lane);
+        border: 1px solid rgba(137, 52, 72, 0.25);
+        font-size: 13px;
+      }
+
+      .undo-banner.visible {
+        display: flex;
+      }
+
+      .undo-btn {
+        border: none;
+        background-color: var(--primary);
+        color: var(--primary-fg);
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      /* Cards & Sections */
       .card {
         background-color: var(--card);
-        border: 1px solid rgba(51, 36, 36, 0.1);
+        border: 1px solid var(--border);
         border-radius: 16px;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-      }
-
-      .hero-card {
         padding: 24px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
       }
 
-      .hero-header {
+      .card-header {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -187,17 +215,16 @@
         margin-bottom: 16px;
       }
 
-      .hero-title {
-        margin: 0;
+      .card-title {
         font-family: var(--font-heading);
         font-size: 18px;
         font-weight: 500;
       }
 
-      .hero-subtitle {
-        margin: 4px 0 0;
+      .card-subtitle {
         font-size: 12px;
         color: var(--muted);
+        margin-top: 2px;
       }
 
       .legend {
@@ -208,7 +235,7 @@
       }
 
       .legend-item {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: 6px;
       }
@@ -216,7 +243,14 @@
       .legend-dot {
         width: 10px;
         height: 10px;
-        border-radius: 9999px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .legend-sq {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
         display: inline-block;
       }
 
@@ -225,16 +259,20 @@
         overflow-x: auto;
       }
 
-      .chart-svg {
+      svg.chart-svg {
         width: 100%;
         height: auto;
         max-height: 320px;
         display: block;
       }
 
-      /* Table Section */
-      .table-section {
+      /* Table */
+      .table-card {
+        background-color: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
         overflow: hidden;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
       }
 
       .table-header-bar {
@@ -247,15 +285,13 @@
       }
 
       .table-title {
-        margin: 0;
         font-family: var(--font-heading);
         font-size: 16px;
         font-weight: 500;
       }
 
       .table-count {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-          monospace;
+        font-family: ui-monospace, monospace;
         font-size: 12px;
         color: var(--muted);
       }
@@ -270,55 +306,34 @@
         text-align: left;
       }
 
-      thead tr {
-        border-bottom: 1px solid rgba(51, 36, 36, 0.08);
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--muted);
-      }
-
       th {
-        padding: 12px 16px;
+        padding: 12px 18px;
+        font-size: 12px;
         font-weight: 600;
-      }
-
-      th:first-child {
-        padding-left: 20px;
-      }
-      th:last-child {
-        padding-right: 20px;
-      }
-
-      tbody tr {
-        border-bottom: 1px solid rgba(51, 36, 36, 0.06);
-        cursor: pointer;
-        transition: background-color 0.15s;
-      }
-
-      tbody tr:last-child {
-        border-bottom: none;
-      }
-
-      tbody tr:hover {
-        background-color: rgba(243, 238, 219, 0.45);
-      }
-
-      tbody tr.selected {
-        background-color: var(--lane);
+        color: var(--muted);
+        border-bottom: 1px solid rgba(51, 36, 36, 0.08);
+        white-space: nowrap;
       }
 
       td {
-        padding: 14px 16px;
+        padding: 13px 18px;
         font-size: 14px;
+        border-bottom: 1px solid var(--border-soft);
+        white-space: nowrap;
       }
 
-      td:first-child {
-        padding-left: 20px;
-        font-weight: 500;
+      tbody tr:last-child td {
+        border-bottom: none;
       }
-      td:last-child {
-        padding-right: 20px;
+
+      tbody tr.clickable {
+        cursor: pointer;
+        transition: background-color 0.12s;
+      }
+
+      tbody tr.clickable:hover,
+      tbody tr.selected {
+        background-color: var(--lane);
       }
 
       .text-right {
@@ -343,500 +358,970 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        padding: 2px 10px;
+        padding: 3px 10px;
         border-radius: 9999px;
         font-size: 12px;
         font-weight: 600;
-        font-variant-numeric: tabular-nums;
       }
 
-      .badge-up {
-        background-color: #f8e8ec;
+      .edit-btn {
+        border: none;
+        background: transparent;
         color: var(--primary);
+        cursor: pointer;
+        font-size: 12px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        opacity: 0.45;
+        transition: opacity 0.15s;
       }
 
-      .badge-cost-down {
-        background-color: var(--success-bg);
-        color: var(--success-fg);
+      tr:hover .edit-btn {
+        opacity: 1;
       }
 
-      .badge-neutral {
-        background-color: var(--neutral-bg);
-        color: var(--neutral-fg);
+      .edit-input {
+        width: 110px;
+        padding: 4px 8px;
+        text-align: right;
+        font-size: 13px;
+        border: 1px solid var(--primary);
+        border-radius: 6px;
+        background: #fff;
+      }
+
+      .action-btn {
+        border: none;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+        margin-left: 4px;
+      }
+
+      .action-save {
+        background-color: var(--primary);
+        color: var(--primary-fg);
+      }
+
+      .action-cancel {
+        background-color: var(--secondary);
+        color: var(--fg);
+      }
+
+      .summary-row td {
+        background-color: var(--lane);
+        border-top: 2px solid rgba(51, 36, 36, 0.15);
+        font-weight: 600;
+      }
+
+      .time-notice {
+        padding: 36px 16px;
+        text-align: center;
+        font-size: 14px;
+        border-radius: 12px;
+        background-color: var(--lane);
+        color: var(--muted);
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 16px;
+        }
+        .header-title {
+          font-size: 24px;
+        }
       }
     </style>
   </head>
   <body>
     <div class="container">
-      <!-- Header -->
       <header class="header">
         <div>
-          <div class="kicker">制作1部（1.2.3課） · 第37期上期</div>
-          <h1>
-            <span id="header-month" class="title-accent">10月</span>
-            <span> 昨年実績・今年実績 比較分析</span>
+          <div class="header-kicker" id="headerKicker">
+            制作1部（1.2.3課） · 第37期上期
+          </div>
+          <h1 class="header-title">
+            <span class="accent" id="headerAccent">10月</span>
+            <span id="headerRest"> 昨年実績・今年実績 比較分析</span>
           </h1>
         </div>
 
-        <div class="month-switcher" role="group" aria-label="対象月切り替え">
-          <button type="button" class="month-btn active" data-month="10月">
-            10月
-          </button>
-          <button type="button" class="month-btn" data-month="11月">
-            11月
-          </button>
+        <div class="header-controls">
+          <div class="segmented" id="viewModeSwitcher">
+            <button type="button" class="seg-btn active" data-view="monthly">
+              月別比較
+            </button>
+            <button type="button" class="seg-btn" data-view="annual">
+              年間推移（項目別）
+            </button>
+          </div>
+          <div class="segmented" id="periodSwitcher"></div>
         </div>
       </header>
 
-      <!-- Filter & Context Bar -->
-      <div class="toolbar">
-        <div class="filter-group" id="domain-filters">
-          <button type="button" class="filter-pill active" data-domain="すべて">
-            すべて
-          </button>
-          <button type="button" class="filter-pill" data-domain="業務量">
-            業務量
-          </button>
-          <button type="button" class="filter-pill" data-domain="コスト">
-            コスト
-          </button>
-          <button type="button" class="filter-pill" data-domain="効率">
-            効率
-          </button>
-        </div>
-
-        <div class="note-badge" id="note-badge">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="16" x2="12" y2="12"></line>
-            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-          </svg>
-          <span id="note-text">※10月 1名増（伊波）</span>
+      <div class="toolbar" id="monthlyToolbar">
+        <div class="pill-group" id="domainFilterGroup"></div>
+        <div class="note-badge" id="monthNoteBadge" style="display: none">
+          <span class="note-dot"></span>
+          <span id="monthNoteText"></span>
         </div>
       </div>
 
-      <!-- Hero Chart -->
-      <section class="card hero-card">
-        <div class="hero-header">
-          <div>
-            <h2 id="hero-title" class="hero-title">
-              10月 昨年比（YoY）パフォーマンス・インデックス
-            </h2>
-            <p class="hero-subtitle">
-              昨年実績を100%とした場合の今年実績の比率（行をクリックすると下の詳細表でハイライトされます）
-            </p>
-          </div>
-          <div class="legend">
-            <div class="legend-item">
-              <span class="legend-dot" style="background-color: #893448"></span>
-              <span>昨年比 100%以上</span>
-            </div>
-            <div class="legend-item">
-              <span class="legend-dot" style="background-color: #244f3c"></span>
-              <span>コスト削減（100%未満）</span>
-            </div>
-          </div>
-        </div>
+      <div
+        class="pill-group"
+        id="annualMetricGroup"
+        style="display: none"
+      ></div>
 
-        <div class="chart-wrap">
-          <svg
-            id="yoy-chart"
-            class="chart-svg"
-            viewBox="0 0 680 290"
-            role="img"
-            aria-label="昨年比インデックスチャート"
-          ></svg>
+      <div class="undo-banner" id="undoBanner">
+        <span id="undoText"></span>
+        <div>
+          <button type="button" class="undo-btn" id="undoBtn">元に戻す</button>
         </div>
+      </div>
+
+      <section class="card" id="heroCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="heroTitle"></h2>
+            <p class="card-subtitle" id="heroSubtitle"></p>
+          </div>
+          <div class="legend" id="heroLegend"></div>
+        </div>
+        <div class="chart-wrap" id="heroChartWrap"></div>
       </section>
 
-      <!-- Detailed Comparison Table -->
-      <section class="card table-section">
+      <section class="table-card">
         <div class="table-header-bar">
-          <h3 id="table-title" class="table-title">
-            10月 指標別 昨年実績 vs 今年実績
-          </h3>
-          <span id="table-count" class="table-count">7 指標</span>
+          <h3 class="table-title" id="tableTitle"></h3>
+          <span class="table-count" id="tableCount"></span>
         </div>
-
         <div class="table-scroll">
           <table>
-            <thead>
-              <tr>
-                <th>指標</th>
-                <th>区分</th>
-                <th class="text-right">昨年実績</th>
-                <th class="text-right">今年実績</th>
-                <th class="text-right">昨年比</th>
-              </tr>
-            </thead>
-            <tbody id="comparison-tbody"></tbody>
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
           </table>
         </div>
       </section>
     </div>
 
     <script>
-      const DATA = {
+      const METRIC_DEFS = [
+        {
+          key: "tokyoPages",
+          label: "東京支店ページ数",
+          domain: "業務量",
+          type: "pages",
+          isFormula: false,
+        },
+        {
+          key: "takeshibaPages",
+          label: "竹芝処理ページ数",
+          domain: "業務量",
+          type: "pages",
+          isFormula: false,
+        },
+        {
+          key: "laborCost",
+          label: "人件費（課長以下管理職込）",
+          domain: "コスト",
+          type: "currency",
+          isFormula: false,
+        },
+        {
+          key: "costPerPage",
+          label: "1ページ処理コスト",
+          domain: "コスト",
+          type: "currency",
+          isFormula: true,
+        },
+        {
+          key: "headcount",
+          label: "人数（管理職込）",
+          domain: "効率",
+          type: "people",
+          isFormula: false,
+        },
+        {
+          key: "pagesPerPerson",
+          label: "1人あたりの処理ページ数",
+          domain: "効率",
+          type: "pages1",
+          isFormula: true,
+        },
+        {
+          key: "avgOvertime",
+          label: "平均残業（管理職抜）",
+          domain: "効率",
+          type: "time",
+          isFormula: false,
+        },
+      ];
+
+      const PERIOD_DATA = {
+        "4月": {
+          term: "第36期下期",
+          note: "※4月 1名増（馬塲）　　※36期下期 LP制作　13本",
+          values: {
+            tokyoPages: { last: 2179, curr: 2404, ratio: 1.103258 },
+            takeshibaPages: { last: 186, curr: 202, ratio: 1.086022 },
+            laborCost: { last: 10795000, curr: 11681000, ratio: 1.082075 },
+            costPerPage: { last: 58038, curr: 57827, ratio: 0.996366 },
+            headcount: { last: 19, curr: 20, ratio: 1.052632 },
+            pagesPerPerson: { last: 9.8, curr: 10.1, ratio: 1.03172 },
+            avgOvertime: { last: "19:29", curr: "24:30", ratio: 1.257485 },
+          },
+        },
+        "5月": {
+          term: "第36期下期",
+          note: "※4月 1名増（馬塲）　　※36期下期 LP制作　13本",
+          values: {
+            tokyoPages: { last: 2463, curr: 2573, ratio: 1.044661 },
+            takeshibaPages: { last: 250, curr: 344, ratio: 1.376 },
+            laborCost: { last: 10879000, curr: 12073000, ratio: 1.109753 },
+            costPerPage: { last: 43516, curr: 35096, ratio: 0.806506 },
+            headcount: { last: 19, curr: 20, ratio: 1.052632 },
+            pagesPerPerson: { last: 13.2, curr: 17.2, ratio: 1.3072 },
+            avgOvertime: { last: "21:23", curr: "27:32", ratio: 1.287607 },
+          },
+        },
+        "6月": {
+          term: "第36期下期",
+          note: "※4月 1名増（馬塲）　　※36期下期 LP制作　13本",
+          values: {
+            tokyoPages: { last: 2337, curr: 2715, ratio: 1.161746 },
+            takeshibaPages: { last: 242, curr: 376, ratio: 1.553719 },
+            laborCost: { last: 10823000, curr: 12402000, ratio: 1.145893 },
+            costPerPage: { last: 44723, curr: 32984, ratio: 0.737516 },
+            headcount: { last: 19, curr: 20, ratio: 1.052632 },
+            pagesPerPerson: { last: 12.7, curr: 18.8, ratio: 1.476033 },
+            avgOvertime: { last: "25:46", curr: "39:52", ratio: 1.547219 },
+          },
+        },
+        "7月": {
+          term: "第36期下期",
+          note: "※4月 1名増（馬塲）　　※36期下期 LP制作　13本",
+          values: {
+            tokyoPages: { last: 2454, curr: 2617, ratio: 1.066422 },
+            takeshibaPages: { last: 313, curr: 326, ratio: 1.041534 },
+            laborCost: { last: 11230000, curr: 12152000, ratio: 1.082102 },
+            costPerPage: { last: 35879, curr: 37276, ratio: 1.03895 },
+            headcount: { last: 19, curr: 20, ratio: 1.052632 },
+            pagesPerPerson: { last: 16.5, curr: 16.3, ratio: 0.989457 },
+            avgOvertime: { last: "39:42", curr: "32:36", ratio: 0.821159 },
+          },
+        },
+        "8月": {
+          term: "第36期下期",
+          note: "※4月 1名増（馬塲）　　※36期下期 LP制作　13本",
+          values: {
+            tokyoPages: { last: 2673, curr: 2915, ratio: 1.090535 },
+            takeshibaPages: { last: 316, curr: 302, ratio: 0.955696 },
+            laborCost: { last: 12775000, curr: 14140000, ratio: 1.106849 },
+            costPerPage: { last: 40427, curr: 46821, ratio: 1.15816 },
+            headcount: { last: 19, curr: 20, ratio: 1.052632 },
+            pagesPerPerson: { last: 16.6, curr: 15.1, ratio: 0.907911 },
+            avgOvertime: { last: "25:20", curr: "35:30", ratio: 1.401316 },
+          },
+        },
+        "9月": {
+          term: "第36期下期",
+          note: "※4月 1名増（馬塲）　　※36期下期 LP制作　13本",
+          values: {
+            tokyoPages: { last: 2907, curr: 2972, ratio: 1.02236 },
+            takeshibaPages: { last: 206, curr: 392, ratio: 1.902913 },
+            laborCost: { last: 10750000, curr: 12264000, ratio: 1.140837 },
+            costPerPage: { last: 52184, curr: 31286, ratio: 0.599522 },
+            headcount: { last: 19, curr: 20, ratio: 1.052632 },
+            pagesPerPerson: { last: 10.8, curr: 19.6, ratio: 1.807767 },
+            avgOvertime: { last: "23:34", curr: "29:30", ratio: 1.251768 },
+          },
+        },
+        "4〜9月半期": {
+          term: "第36期下期",
+          note: "※4月 1名増（馬塲）　　※36期下期 LP制作　13本",
+          isSummary: true,
+          values: {
+            tokyoPages: { last: 15013, curr: 16196, ratio: 1.078798 },
+            takeshibaPages: { last: 1513, curr: 1942, ratio: 1.283543 },
+            laborCost: { last: 67252000, curr: 74712000, ratio: 1.110926 },
+            costPerPage: { last: 44449, curr: 38472, ratio: 0.865516 },
+            headcount: { last: 19, curr: 20, ratio: 1.052632 },
+            pagesPerPerson: { last: 13.3, curr: 16.2, ratio: 1.219365 },
+            avgOvertime: { last: "25:52", curr: "31:35", ratio: 1.220743 },
+          },
+        },
         "10月": {
+          term: "第37期上期",
           note: "※10月 1名増（伊波）",
-          metrics: [
-            {
-              id: 15,
-              label: "東京支店ページ数",
-              domain: "業務量",
-              lastYear: 2619,
-              thisYear: 2411,
-              ratio: 0.9205803741886216,
-            },
-            {
-              id: 16,
-              label: "竹芝処理ページ数",
-              domain: "業務量",
-              lastYear: 311,
-              thisYear: 328,
-              ratio: 1.0546623794212218,
-            },
-            {
-              id: 17,
-              label: "人件費（課長以下管理職込）",
-              domain: "コスト",
-              lastYear: 10295000,
-              thisYear: 12701000,
-              ratio: 1.2337056823700825,
-            },
-            {
-              id: 18,
-              label: "1ページ処理コスト",
-              domain: "コスト",
-              lastYear: 33102.893890675245,
-              thisYear: 38722.560975609755,
-              ratio: 1.169763619564316,
-            },
-            {
-              id: 19,
-              label: "人数（管理職込）",
-              domain: "効率",
-              lastYear: 19,
-              thisYear: 21,
-              ratio: 1.1052631578947369,
-            },
-            {
-              id: 20,
-              label: "1人あたりの処理ページ数",
-              domain: "効率",
-              lastYear: 16.36842105263158,
-              thisYear: 15.619047619047619,
-              ratio: 0.9542183432858674,
-            },
-            {
-              id: 21,
-              label: "平均残業（管理職抜）",
-              domain: "効率",
-              lastYear: "29:31",
-              thisYear: "33:45",
-              ratio: 1.1434217955957087,
-            },
-          ],
+          values: {
+            tokyoPages: { last: 2619, curr: 2411, ratio: 0.92058 },
+            takeshibaPages: { last: 311, curr: 328, ratio: 1.054662 },
+            laborCost: { last: 10295000, curr: 12701000, ratio: 1.233706 },
+            costPerPage: { last: 33103, curr: 38723, ratio: 1.169764 },
+            headcount: { last: 19, curr: 21, ratio: 1.105263 },
+            pagesPerPerson: { last: 16.4, curr: 15.6, ratio: 0.954218 },
+            avgOvertime: { last: "29:31", curr: "33:45", ratio: 1.143422 },
+          },
         },
         "11月": {
+          term: "第37期上期",
           note: "※合冊で約70p増",
-          metrics: [
-            {
-              id: 15,
-              label: "東京支店ページ数",
-              domain: "業務量",
-              lastYear: 2907,
-              thisYear: 3246,
-              ratio: 1.1166150670794635,
-            },
-            {
-              id: 16,
-              label: "竹芝処理ページ数",
-              domain: "業務量",
-              lastYear: 282,
-              thisYear: 425,
-              ratio: 1.5070921985815602,
-            },
-            {
-              id: 17,
-              label: "人件費（課長以下管理職込）",
-              domain: "コスト",
-              lastYear: 10924000,
-              thisYear: 12968000,
-              ratio: 1.1871109483705602,
-            },
-            {
-              id: 18,
-              label: "1ページ処理コスト",
-              domain: "コスト",
-              lastYear: 38737.58865248227,
-              thisYear: 30512.941176470587,
-              ratio: 0.7876830292717599,
-            },
-            {
-              id: 19,
-              label: "人数（管理職込）",
-              domain: "効率",
-              lastYear: 19,
-              thisYear: 21,
-              ratio: 1.1052631578947369,
-            },
-            {
-              id: 20,
-              label: "1人あたりの処理ページ数",
-              domain: "効率",
-              lastYear: 14.842105263157896,
-              thisYear: 20.238095238095237,
-              ratio: 1.3635596082404591,
-            },
-            {
-              id: 21,
-              label: "平均残業（管理職抜）",
-              domain: "効率",
-              lastYear: "27:08",
-              thisYear: "28:41",
-              ratio: 1.0571253071253073,
-            },
-          ],
+          values: {
+            tokyoPages: { last: 2907, curr: 3246, ratio: 1.116615 },
+            takeshibaPages: { last: 282, curr: 425, ratio: 1.507092 },
+            laborCost: { last: 10924000, curr: 12968000, ratio: 1.187111 },
+            costPerPage: { last: 38738, curr: 30513, ratio: 0.787683 },
+            headcount: { last: 19, curr: 21, ratio: 1.105263 },
+            pagesPerPerson: { last: 14.8, curr: 20.2, ratio: 1.36356 },
+            avgOvertime: { last: "27:08", curr: "28:41", ratio: 1.057125 },
+          },
+        },
+        "12月": {
+          term: "第37期上期",
+          values: {
+            tokyoPages: { last: 2367, curr: null, ratio: null },
+            takeshibaPages: { last: 237, curr: null, ratio: null },
+            laborCost: { last: 10369000, curr: null, ratio: null },
+            costPerPage: { last: 43751, curr: null, ratio: null },
+            headcount: { last: 19, curr: null, ratio: null },
+            pagesPerPerson: { last: 12.5, curr: null, ratio: null },
+            avgOvertime: { last: "31:53", curr: null, ratio: null },
+          },
+        },
+        "1月": {
+          term: "第37期上期",
+          values: {
+            tokyoPages: { last: 3984, curr: null, ratio: null },
+            takeshibaPages: { last: 380, curr: null, ratio: null },
+            laborCost: { last: 10799000, curr: null, ratio: null },
+            costPerPage: { last: 28418, curr: null, ratio: null },
+            headcount: { last: 19, curr: null, ratio: null },
+            pagesPerPerson: { last: 20.0, curr: null, ratio: null },
+            avgOvertime: { last: "35:21", curr: null, ratio: null },
+          },
+        },
+        "2月": {
+          term: "第37期上期",
+          values: {
+            tokyoPages: { last: 3407, curr: null, ratio: null },
+            takeshibaPages: { last: 378, curr: null, ratio: null },
+            laborCost: { last: 12647000, curr: null, ratio: null },
+            costPerPage: { last: 33458, curr: null, ratio: null },
+            headcount: { last: 19, curr: null, ratio: null },
+            pagesPerPerson: { last: 19.9, curr: null, ratio: null },
+            avgOvertime: { last: "22:06", curr: null, ratio: null },
+          },
+        },
+        "3月": {
+          term: "第37期上期",
+          values: {
+            tokyoPages: { last: 2740, curr: null, ratio: null },
+            takeshibaPages: { last: 263, curr: null, ratio: null },
+            laborCost: { last: 10180000, curr: null, ratio: null },
+            costPerPage: { last: 38707, curr: null, ratio: null },
+            headcount: { last: 19, curr: null, ratio: null },
+            pagesPerPerson: { last: 13.8, curr: null, ratio: null },
+            avgOvertime: { last: "24:51", curr: null, ratio: null },
+          },
         },
       };
 
-      let selectedMonth = "10月";
-      let selectedDomain = "すべて";
-      let selectedRowId = null;
+      const ANNUAL_SUMMARY = {
+        tokyoPages: { last: 33037, curr: null, ratio: null },
+        takeshibaPages: { last: 3364, curr: null, ratio: null },
+        laborCost: { last: 132466000, curr: null, ratio: null },
+        costPerPage: { last: 39378, curr: null, ratio: null },
+        headcount: { last: 19, curr: null, ratio: null },
+        pagesPerPerson: { last: 14.8, curr: null, ratio: null },
+        avgOvertime: { last: "27:10", curr: null, ratio: null },
+      };
 
-      function formatNumber(val, decimals = 0) {
-        return new Intl.NumberFormat("ja-JP", {
-          minimumFractionDigits: decimals,
-          maximumFractionDigits: decimals,
-        }).format(Number(val));
-      }
+      const MONTHLY_PERIODS = [
+        "4月",
+        "5月",
+        "6月",
+        "7月",
+        "8月",
+        "9月",
+        "4〜9月半期",
+        "10月",
+        "11月",
+      ];
+      const ANNUAL_MONTHS = [
+        "4月",
+        "5月",
+        "6月",
+        "7月",
+        "8月",
+        "9月",
+        "10月",
+        "11月",
+        "12月",
+        "1月",
+        "2月",
+        "3月",
+      ];
+      const DOMAINS = ["すべて", "業務量", "コスト", "効率"];
 
-      function formatCurrency(val) {
-        return new Intl.NumberFormat("ja-JP", {
-          style: "currency",
-          currency: "JPY",
-          maximumFractionDigits: 0,
-        }).format(Number(val));
-      }
+      let state = {
+        viewMode: "monthly",
+        selectedPeriod: "10月",
+        selectedDomain: "すべて",
+        selectedAnnualKey: "tokyoPages",
+        selectedRowKey: null,
+        editingKey: null,
+        undo: null,
+      };
 
-      function formatPercent(ratio) {
-        return new Intl.NumberFormat("ja-JP", {
-          style: "percent",
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1,
-        }).format(Number(ratio));
-      }
-
-      function formatMetricValue(label, val) {
-        if (label.includes("人件費") || label.includes("コスト"))
-          return formatCurrency(val);
-        if (label.includes("1人あたり")) return `${formatNumber(val, 1)}p`;
-        if (label.includes("ページ数")) return `${formatNumber(val, 0)}p`;
-        if (label.includes("人数")) return `${formatNumber(val, 0)}名`;
+      function formatValue(type, val) {
+        if (val === null || val === undefined || val === "") return "—";
+        if (type === "currency") {
+          return new Intl.NumberFormat("ja-JP", {
+            style: "currency",
+            currency: "JPY",
+            maximumFractionDigits: 0,
+          }).format(val);
+        }
+        if (type === "pages")
+          return new Intl.NumberFormat("ja-JP").format(Math.round(val)) + "p";
+        if (type === "pages1") return Number(val).toFixed(1) + "p";
+        if (type === "people")
+          return new Intl.NumberFormat("ja-JP").format(Math.round(val)) + "名";
         return String(val);
       }
 
-      function getFilteredMetrics() {
-        const list = DATA[selectedMonth].metrics;
-        if (selectedDomain === "すべて") return list;
-        return list.filter((m) => m.domain === selectedDomain);
+      function formatPercent(ratio) {
+        if (ratio === null || ratio === undefined) return "—";
+        return (ratio * 100).toFixed(1) + "%";
       }
 
-      function renderChart(metrics) {
-        const svg = document.getElementById("yoy-chart");
-        const chartWidth = 680;
-        const chartHeight = 290;
-        const padLeft = 185;
-        const padRight = 72;
-        const padTop = 28;
-        const padBottom = 28;
-        const plotW = chartWidth - padLeft - padRight;
-        const minPct = 60;
-        const maxPct = 170;
+      function parseTimeToMinutes(str) {
+        if (typeof str !== "string" || !str.includes(":")) return null;
+        const [h, m] = str.split(":").map(Number);
+        if (Number.isNaN(h) || Number.isNaN(m)) return null;
+        return h * 60 + m;
+      }
 
-        const xForPct = (pct) => {
-          const clamped = Math.max(minPct, Math.min(maxPct, pct));
-          return padLeft + ((clamped - minPct) / (maxPct - minPct)) * plotW;
-        };
-        const baselineX = xForPct(100);
+      function getBadgeColors(label, ratio) {
+        if (ratio === null || ratio === undefined)
+          return { bg: "#E4E7EC", fg: "#374151", arrow: "" };
+        const isCostDown = label.includes("コスト") && ratio < 1;
+        if (isCostDown) return { bg: "#DCFCE7", fg: "#166534", arrow: "↓ " };
+        if (ratio >= 1)
+          return {
+            bg: "#F8E8EC",
+            fg: "#893448",
+            arrow: ratio > 1 ? "↑ " : "— ",
+          };
+        return { bg: "#E4E7EC", fg: "#374151", arrow: "↓ " };
+      }
 
-        let html = "";
+      function renderControls() {
+        // View mode buttons
+        document
+          .querySelectorAll("#viewModeSwitcher .seg-btn")
+          .forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.view === state.viewMode);
+          });
 
-        // Gridlines
-        [60, 80, 100, 120, 140, 160].forEach((tick) => {
-          const tx = xForPct(tick);
-          const isBase = tick === 100;
-          html += `
-          <line x1="${tx}" y1="${padTop}" x2="${tx}" y2="${
-            chartHeight - padBottom
-          }"
-            stroke="${isBase ? "#332424" : "rgba(51, 36, 36, 0.12)"}"
-            stroke-width="${isBase ? 1.5 : 1}"
-            ${isBase ? 'stroke-dasharray="4 3"' : ""} />
-          <text x="${tx}" y="${
-            chartHeight - 8
-          }" text-anchor="middle" font-size="11"
-            fill="${isBase ? "#332424" : "#6E5A5A"}" font-weight="${
-            isBase ? "600" : "400"
-          }">${tick}%</text>
-        `;
-        });
+        // Period buttons
+        const periodWrap = document.getElementById("periodSwitcher");
+        periodWrap.style.display =
+          state.viewMode === "monthly" ? "inline-flex" : "none";
+        periodWrap.innerHTML = MONTHLY_PERIODS.map(
+          (p) =>
+            `<button type="button" class="seg-btn ${
+              state.selectedPeriod === p ? "active" : ""
+            }" data-period="${p}">${p}</button>`
+        ).join("");
 
-        // Lollipops
-        const rowHeight =
-          (chartHeight - padTop - padBottom) / Math.max(metrics.length, 1);
-        metrics.forEach((m, idx) => {
-          const cy = padTop + idx * rowHeight + rowHeight / 2;
-          const pct = m.ratio * 100;
-          const vx = xForPct(pct);
-          const isSelected = selectedRowId === m.id;
-          const barColor = pct < 100 ? "#244F3C" : "#893448";
-          const shortLabel =
-            m.label.length > 14 ? `${m.label.slice(0, 14)}…` : m.label;
-
-          html += `
-          <g class="chart-row" data-id="${m.id}" style="cursor: pointer;">
-            ${
-              isSelected
-                ? `<rect x="4" y="${cy - rowHeight / 2 + 2}" width="${
-                    chartWidth - 8
-                  }" height="${
-                    rowHeight - 4
-                  }" rx="6" fill="#F3EEDB" opacity="0.85" />`
-                : ""
-            }
-            <text x="${padLeft - 12}" y="${
-            cy + 4
-          }" text-anchor="end" font-size="12"
-              font-weight="${
-                isSelected ? "700" : "500"
-              }" fill="#332424">${shortLabel}</text>
-            <line x1="${baselineX}" y1="${cy}" x2="${vx}" y2="${cy}"
-              stroke="${barColor}" stroke-width="${
-            isSelected ? 4 : 3
-          }" stroke-linecap="round" />
-            <circle cx="${vx}" cy="${cy}" r="${isSelected ? 6 : 5}"
-              fill="${barColor}" stroke="#FFFFFF" stroke-width="1.5" />
-            <text x="${pct >= 100 ? vx + 10 : vx - 10}" y="${cy + 4}"
-              text-anchor="${pct >= 100 ? "start" : "end"}" font-size="11.5"
-              font-weight="600" fill="${barColor}">${formatPercent(
-            m.ratio
-          )}</text>
-          </g>
-        `;
-        });
-
-        svg.innerHTML = html;
-
-        svg.querySelectorAll(".chart-row").forEach((el) => {
-          el.addEventListener("click", () => {
-            const id = Number(el.getAttribute("data-id"));
-            selectedRowId = selectedRowId === id ? null : id;
+        periodWrap.querySelectorAll(".seg-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedPeriod = btn.dataset.period;
+            state.editingKey = null;
             render();
           });
         });
+
+        // Toolbars
+        const monthlyToolbar = document.getElementById("monthlyToolbar");
+        const annualGroup = document.getElementById("annualMetricGroup");
+
+        if (state.viewMode === "monthly") {
+          monthlyToolbar.style.display = "flex";
+          annualGroup.style.display = "none";
+
+          const domWrap = document.getElementById("domainFilterGroup");
+          domWrap.innerHTML = DOMAINS.map(
+            (d) =>
+              `<button type="button" class="pill-btn ${
+                state.selectedDomain === d ? "active" : ""
+              }" data-domain="${d}">${d}</button>`
+          ).join("");
+          domWrap.querySelectorAll(".pill-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.selectedDomain = btn.dataset.domain;
+              render();
+            });
+          });
+
+          const note = PERIOD_DATA[state.selectedPeriod]?.note;
+          const noteBadge = document.getElementById("monthNoteBadge");
+          if (note) {
+            noteBadge.style.display = "inline-flex";
+            document.getElementById("monthNoteText").textContent = note;
+          } else {
+            noteBadge.style.display = "none";
+          }
+        } else {
+          monthlyToolbar.style.display = "none";
+          annualGroup.style.display = "flex";
+          annualGroup.innerHTML = METRIC_DEFS.map(
+            (m) =>
+              `<button type="button" class="pill-btn ${
+                state.selectedAnnualKey === m.key ? "active" : ""
+              }" data-key="${m.key}">${m.label}</button>`
+          ).join("");
+          annualGroup.querySelectorAll(".pill-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.selectedAnnualKey = btn.dataset.key;
+              render();
+            });
+          });
+        }
+
+        // Undo banner
+        const undoBanner = document.getElementById("undoBanner");
+        if (state.undo) {
+          undoBanner.classList.add("visible");
+          document.getElementById(
+            "undoText"
+          ).textContent = `「${state.undo.label}」の${state.undo.period}実績を更新しました。`;
+        } else {
+          undoBanner.classList.remove("visible");
+        }
       }
 
-      function renderTable(metrics) {
-        const tbody = document.getElementById("comparison-tbody");
-        tbody.innerHTML = metrics
+      function renderMonthly() {
+        const pData = PERIOD_DATA[state.selectedPeriod];
+        document.getElementById(
+          "headerKicker"
+        ).textContent = `制作1部（1.2.3課） · ${pData.term}`;
+        document.getElementById("headerAccent").textContent =
+          state.selectedPeriod;
+        document.getElementById("headerRest").textContent =
+          " 昨年実績・今年実績 比較分析";
+
+        const filtered =
+          state.selectedDomain === "すべて"
+            ? METRIC_DEFS
+            : METRIC_DEFS.filter((m) => m.domain === state.selectedDomain);
+
+        // Lollipop Chart
+        document.getElementById(
+          "heroTitle"
+        ).textContent = `${state.selectedPeriod} 昨年比（YoY）パフォーマンス・インデックス`;
+        document.getElementById("heroSubtitle").textContent =
+          "昨年実績を100%とした場合の今年実績の比率（行をクリックすると下の詳細表でハイライトされます）";
+        document.getElementById("heroLegend").innerHTML = `
+        <div class="legend-item"><span class="legend-dot" style="background:#893448;"></span><span>昨年比 100%以上</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background:#244F3C;"></span><span>コスト削減（100%未満）</span></div>
+      `;
+
+        const chartW = 680,
+          chartH = 290,
+          padL = 185,
+          padR = 72,
+          padT = 28,
+          padB = 28;
+        const plotW = chartW - padL - padR;
+        const minPct = 60,
+          maxPct = 170;
+        const xForPct = (pct) =>
+          padL +
+          ((Math.max(minPct, Math.min(maxPct, pct)) - minPct) /
+            (maxPct - minPct)) *
+            plotW;
+        const baseX = xForPct(100);
+
+        let svg = `<svg viewBox="0 0 ${chartW} ${chartH}" class="chart-svg">`;
+        [60, 80, 100, 120, 140, 160].forEach((tick) => {
+          const tx = xForPct(tick);
+          const isBase = tick === 100;
+          svg += `<line x1="${tx}" y1="${padT}" x2="${tx}" y2="${
+            chartH - padB
+          }" stroke="${
+            isBase ? "#332424" : "rgba(51,36,36,0.12)"
+          }" stroke-width="${isBase ? 1.5 : 1}" ${
+            isBase ? 'stroke-dasharray="4 3"' : ""
+          } />`;
+          svg += `<text x="${tx}" y="${
+            chartH - 8
+          }" text-anchor="middle" font-size="11" fill="${
+            isBase ? "#332424" : "#6E5A5A"
+          }" font-weight="${isBase ? "600" : "400"}">${tick}%</text>`;
+        });
+
+        const rowH = (chartH - padT - padB) / Math.max(filtered.length, 1);
+        filtered.forEach((m, idx) => {
+          const val = pData.values[m.key];
+          const cy = padT + idx * rowH + rowH / 2;
+          const pct = typeof val.ratio === "number" ? val.ratio * 100 : 100;
+          const vx = xForPct(pct);
+          const isSel = state.selectedRowKey === m.key;
+          const color = pct < 100 ? "#244F3C" : "#893448";
+          const shortLabel =
+            m.label.length > 14 ? m.label.slice(0, 14) + "…" : m.label;
+
+          svg += `<g class="chart-row" data-key="${m.key}" style="cursor:pointer;">`;
+          if (isSel) {
+            svg += `<rect x="4" y="${cy - rowH / 2 + 2}" width="${
+              chartW - 8
+            }" height="${rowH - 4}" rx="6" fill="#F3EEDB" opacity="0.85" />`;
+          }
+          svg += `<text x="${padL - 12}" y="${
+            cy + 4
+          }" text-anchor="end" font-size="12" font-weight="${
+            isSel ? "700" : "500"
+          }" fill="#332424">${shortLabel}</text>`;
+          svg += `<line x1="${baseX}" y1="${cy}" x2="${vx}" y2="${cy}" stroke="${color}" stroke-width="${
+            isSel ? 4 : 3
+          }" stroke-linecap="round" />`;
+          svg += `<circle cx="${vx}" cy="${cy}" r="${
+            isSel ? 6 : 5
+          }" fill="${color}" stroke="#FFFFFF" stroke-width="1.5" />`;
+          svg += `<text x="${pct >= 100 ? vx + 10 : vx - 10}" y="${
+            cy + 4
+          }" text-anchor="${
+            pct >= 100 ? "start" : "end"
+          }" font-size="11.5" font-weight="600" fill="${color}">${formatPercent(
+            val.ratio
+          )}</text>`;
+          svg += `</g>`;
+        });
+        svg += `</svg>`;
+
+        const wrap = document.getElementById("heroChartWrap");
+        wrap.innerHTML = svg;
+        wrap.querySelectorAll(".chart-row").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedRowKey =
+              state.selectedRowKey === el.dataset.key ? null : el.dataset.key;
+            render();
+          });
+        });
+
+        // Table
+        document.getElementById(
+          "tableTitle"
+        ).textContent = `${state.selectedPeriod} 指標別 昨年実績 vs 今年実績`;
+        document.getElementById(
+          "tableCount"
+        ).textContent = `${filtered.length} 指標`;
+        document.getElementById("tableHead").innerHTML = `
+        <tr>
+          <th>指標</th>
+          <th>区分</th>
+          <th class="text-right">昨年実績</th>
+          <th class="text-right">今年実績</th>
+          <th class="text-right">昨年比</th>
+        </tr>
+      `;
+
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = filtered
           .map((m) => {
-            const isSelected = selectedRowId === m.id;
-            const isCostDown = m.label.includes("コスト") && m.ratio < 1;
-            const isPositive = m.ratio >= 1;
+            const val = pData.values[m.key];
+            const isSel = state.selectedRowKey === m.key;
+            const isEd = state.editingKey === m.key;
+            const badge = getBadgeColors(m.label, val.ratio);
+            const canEdit = !m.isFormula && !pData.isSummary;
 
-            let badgeClass = "badge-neutral";
-            if (isCostDown) badgeClass = "badge-cost-down";
-            else if (isPositive) badgeClass = "badge-up";
-
-            const trendIcon =
-              m.ratio > 1
-                ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>'
-                : m.ratio < 1
-                ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>'
-                : "";
+            let currCell = "";
+            if (isEd) {
+              currCell = `
+            <input type="${
+              m.type === "time" ? "text" : "number"
+            }" class="edit-input" id="editInput_${m.key}" value="${
+                val.curr ?? ""
+              }" />
+            <button type="button" class="action-btn action-save" data-save="${
+              m.key
+            }">保存</button>
+            <button type="button" class="action-btn action-cancel" data-cancel="${
+              m.key
+            }">取消</button>
+          `;
+            } else {
+              currCell = `
+            <span>${formatValue(m.type, val.curr)}</span>
+            ${
+              canEdit
+                ? `<button type="button" class="edit-btn" data-edit="${m.key}" title="実績を編集">✎</button>`
+                : ""
+            }
+          `;
+            }
 
             return `
-          <tr class="${isSelected ? "selected" : ""}" data-id="${m.id}">
-            <td>${m.label}</td>
+          <tr class="clickable ${isSel ? "selected" : ""}" data-row="${m.key}">
+            <td style="font-weight:500;">${m.label}</td>
             <td><span class="domain-badge">${m.domain}</span></td>
-            <td class="text-right tabular" style="color: var(--muted);">${formatMetricValue(
-              m.label,
-              m.lastYear
+            <td class="text-right tabular" style="color:var(--muted);">${formatValue(
+              m.type,
+              val.last
             )}</td>
-            <td class="text-right tabular" style="font-weight: 600;">${formatMetricValue(
-              m.label,
-              m.thisYear
-            )}</td>
-            <td class="text-right">
-              <span class="ratio-badge ${badgeClass}">
-                ${trendIcon}
-                <span>${formatPercent(m.ratio)}</span>
-              </span>
+            <td class="text-right tabular" style="font-weight:600;">${currCell}</td>
+            <td class="text-right tabular">
+              <span class="ratio-badge" style="background:${badge.bg};color:${
+              badge.fg
+            };">${badge.arrow}${formatPercent(val.ratio)}</span>
             </td>
           </tr>
         `;
           })
           .join("");
 
-        tbody.querySelectorAll("tr").forEach((tr) => {
-          tr.addEventListener("click", () => {
-            const id = Number(tr.getAttribute("data-id"));
-            selectedRowId = selectedRowId === id ? null : id;
+        tbody.querySelectorAll("tr[data-row]").forEach((tr) => {
+          tr.addEventListener("click", (e) => {
+            if (e.target.closest("button") || e.target.closest("input")) return;
+            state.selectedRowKey =
+              state.selectedRowKey === tr.dataset.row ? null : tr.dataset.row;
+            render();
+          });
+        });
+
+        tbody.querySelectorAll("[data-edit]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.editingKey = btn.dataset.edit;
+            render();
+            const inp = document.getElementById(
+              `editInput_${state.editingKey}`
+            );
+            if (inp) inp.focus();
+          });
+        });
+
+        tbody.querySelectorAll("[data-cancel]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.editingKey = null;
+            render();
+          });
+        });
+
+        tbody.querySelectorAll("[data-save]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.save;
+            const m = METRIC_DEFS.find((d) => d.key === key);
+            const inp = document.getElementById(`editInput_${key}`);
+            if (!inp) return;
+            const raw = inp.value.trim();
+            const newVal = m.type === "time" ? raw : Number(raw);
+            if (m.type !== "time" && Number.isNaN(newVal)) return;
+
+            const entry = PERIOD_DATA[state.selectedPeriod].values[key];
+            state.undo = {
+              period: state.selectedPeriod,
+              key,
+              label: m.label,
+              prevCurr: entry.curr,
+              prevRatio: entry.ratio,
+            };
+            entry.curr = newVal;
+
+            if (m.type === "time") {
+              const lm = parseTimeToMinutes(entry.last);
+              const cm = parseTimeToMinutes(newVal);
+              entry.ratio = lm && cm !== null ? cm / lm : null;
+            } else {
+              entry.ratio = entry.last ? newVal / entry.last : null;
+            }
+            state.editingKey = null;
             render();
           });
         });
       }
 
-      function render() {
-        const metrics = getFilteredMetrics();
-        document.getElementById("header-month").textContent = selectedMonth;
-        document.getElementById(
-          "hero-title"
-        ).textContent = `${selectedMonth} 昨年比（YoY）パフォーマンス・インデックス`;
-        document.getElementById(
-          "table-title"
-        ).textContent = `${selectedMonth} 指標別 昨年実績 vs 今年実績`;
-        document.getElementById(
-          "table-count"
-        ).textContent = `${metrics.length} 指標`;
-        document.getElementById("note-text").textContent =
-          DATA[selectedMonth].note;
+      function renderAnnual() {
+        const m =
+          METRIC_DEFS.find((d) => d.key === state.selectedAnnualKey) ||
+          METRIC_DEFS[0];
+        document.getElementById("headerKicker").textContent =
+          "制作1部（1.2.3課） · 年間推移";
+        document.getElementById("headerAccent").textContent = m.label;
+        document.getElementById("headerRest").textContent =
+          " 年間推移（4月〜3月）";
 
-        renderChart(metrics);
-        renderTable(metrics);
+        document.getElementById(
+          "heroTitle"
+        ).textContent = `${m.label} — 年間月別推移（4月〜3月）`;
+        document.getElementById("heroSubtitle").textContent =
+          "昨年実績と今年実績の月次比較（未入力の月は昨年実績のみ表示）";
+        document.getElementById("heroLegend").innerHTML = `
+        <div class="legend-item"><span class="legend-sq" style="background:#D4C7B0;"></span><span>昨年実績</span></div>
+        <div class="legend-item"><span class="legend-sq" style="background:#893448;"></span><span>今年実績</span></div>
+      `;
+
+        const series = ANNUAL_MONTHS.map((mon) => ({
+          month: mon,
+          ...PERIOD_DATA[mon].values[m.key],
+        }));
+
+        const chartWrap = document.getElementById("heroChartWrap");
+        if (m.type === "time") {
+          chartWrap.innerHTML = `<div class="time-notice">時間表記指標のため、下の月別一覧表で昨年実績・今年実績・昨年比をご確認いただけます。</div>`;
+        } else {
+          const nums = series
+            .flatMap((d) => [d.last, d.curr])
+            .filter((v) => typeof v === "number");
+          const maxVal = nums.length ? Math.max(...nums) * 1.12 : 100;
+          const svgW = 760,
+            svgH = 260,
+            pL = 68,
+            pR = 24,
+            pT = 20,
+            pB = 34;
+          const innerW = svgW - pL - pR,
+            innerH = svgH - pT - pB;
+          const groupW = innerW / 12;
+          const barW = Math.min(18, groupW * 0.34);
+
+          let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" class="chart-svg">`;
+          [0, 0.25, 0.5, 0.75, 1].forEach((frac) => {
+            const y = pT + innerH * (1 - frac);
+            const v = maxVal * frac;
+            const lbl =
+              v >= 1000000
+                ? `${Math.round(v / 10000)}万`
+                : v >= 1000
+                ? new Intl.NumberFormat("ja-JP").format(Math.round(v))
+                : v.toFixed(1);
+            svg += `<line x1="${pL}" y1="${y}" x2="${
+              svgW - pR
+            }" y2="${y}" stroke="rgba(51,36,36,0.10)" stroke-width="1" />`;
+            svg += `<text x="${pL - 8}" y="${
+              y + 4
+            }" text-anchor="end" font-size="10" fill="#6E5A5A">${lbl}</text>`;
+          });
+
+          series.forEach((d, i) => {
+            const gx = pL + i * groupW + groupW / 2;
+            if (typeof d.last === "number") {
+              const h = (d.last / maxVal) * innerH;
+              svg += `<rect x="${gx - barW - 1.5}" y="${
+                pT + innerH - h
+              }" width="${barW}" height="${Math.max(
+                2,
+                h
+              )}" rx="3" fill="#D4C7B0" />`;
+            }
+            if (typeof d.curr === "number") {
+              const h = (d.curr / maxVal) * innerH;
+              svg += `<rect x="${gx + 1.5}" y="${
+                pT + innerH - h
+              }" width="${barW}" height="${Math.max(
+                2,
+                h
+              )}" rx="3" fill="#893448" />`;
+            }
+            svg += `<text x="${gx}" y="${
+              svgH - 10
+            }" text-anchor="middle" font-size="11" font-weight="500" fill="#332424">${
+              d.month
+            }</text>`;
+          });
+          svg += `</svg>`;
+          chartWrap.innerHTML = svg;
+        }
+
+        // Annual Table
+        document.getElementById(
+          "tableTitle"
+        ).textContent = `${m.label} 月別データ一覧（4月〜3月）`;
+        document.getElementById("tableCount").textContent =
+          "12ヶ月 ＋ 年間合計／平均";
+        document.getElementById("tableHead").innerHTML = `
+        <tr>
+          <th>月</th>
+          <th class="text-right">昨年実績</th>
+          <th class="text-right">今年実績</th>
+          <th class="text-right">昨年比</th>
+        </tr>
+      `;
+
+        const summary = ANNUAL_SUMMARY[m.key];
+        const rowsHtml = series
+          .map((d) => {
+            const badge = getBadgeColors(m.label, d.ratio);
+            const ratioCell =
+              d.ratio !== null
+                ? `<span class="ratio-badge" style="background:${
+                    badge.bg
+                  };color:${badge.fg};">${badge.arrow}${formatPercent(
+                    d.ratio
+                  )}</span>`
+                : `<span style="color:var(--muted);">—</span>`;
+            return `
+          <tr>
+            <td style="font-weight:500;">${d.month}</td>
+            <td class="text-right tabular" style="color:var(--muted);">${formatValue(
+              m.type,
+              d.last
+            )}</td>
+            <td class="text-right tabular" style="font-weight:600;">${formatValue(
+              m.type,
+              d.curr
+            )}</td>
+            <td class="text-right tabular">${ratioCell}</td>
+          </tr>
+        `;
+          })
+          .join("");
+
+        const summaryRowHtml = `
+        <tr class="summary-row">
+          <td>年間 合計／平均</td>
+          <td class="text-right tabular">${formatValue(
+            m.type,
+            summary.last
+          )}</td>
+          <td class="text-right tabular">${formatValue(
+            m.type,
+            summary.curr
+          )}</td>
+          <td class="text-right tabular">${formatPercent(summary.ratio)}</td>
+        </tr>
+      `;
+        document.getElementById("tableBody").innerHTML =
+          rowsHtml + summaryRowHtml;
       }
 
-      document.querySelectorAll(".month-btn").forEach((btn) => {
+      function render() {
+        renderControls();
+        if (state.viewMode === "monthly") {
+          renderMonthly();
+        } else {
+          renderAnnual();
+        }
+      }
+
+      document.querySelectorAll("#viewModeSwitcher .seg-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          selectedMonth = btn.getAttribute("data-month");
-          document
-            .querySelectorAll(".month-btn")
-            .forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
+          state.viewMode = btn.dataset.view;
+          state.editingKey = null;
           render();
         });
       });
 
-      document.querySelectorAll(".filter-pill").forEach((pill) => {
-        pill.addEventListener("click", () => {
-          selectedDomain = pill.getAttribute("data-domain");
-          document
-            .querySelectorAll(".filter-pill")
-            .forEach((p) => p.classList.remove("active"));
-          pill.classList.add("active");
-          render();
-        });
+      document.getElementById("undoBtn").addEventListener("click", () => {
+        if (!state.undo) return;
+        const entry = PERIOD_DATA[state.undo.period].values[state.undo.key];
+        entry.curr = state.undo.prevCurr;
+        entry.ratio = state.undo.prevRatio;
+        state.undo = null;
+        render();
       });
 
       render();
